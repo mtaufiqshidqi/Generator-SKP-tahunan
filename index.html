@@ -933,7 +933,6 @@ function buildReportHTML(type, rows) {
     ? 'Laporan rekapitulasi kegiatan sertifikasi kesehatan karantina tumbuhan ekspor'
     : 'Laporan rekapitulasi kegiatan sertifikasi kesehatan karantina tumbuhan Antar area dan Import';
   const vLbl = volLabel();
-  const mmCount = rows.filter(r => r._mismatch).length;
 
   const body = rows.length ? rows.map(r => {
     const cls = (volumeField === 'volP8' && r._mismatch) ? ' class="mismatch"' : '';
@@ -951,10 +950,6 @@ function buildReportHTML(type, rows) {
     '</tr>';
   }).join('') : '<tr><td colspan="9" class="center" style="padding:18px;color:#64748b;">Tidak ada data '+(isE?'Ekspor SIP':'Domestik SIP')+'. Silakan impor file CSV / XLSX terlebih dahulu.</td></tr>';
 
-  const footnote = (volumeField === 'volP8' && mmCount > 0)
-    ? '<p style="font-size:8.2pt;color:#92400e;margin:4px 0 8px;">* Tanda bintang menandakan nilai Vol P1 dan Vol P8 berbeda pada CSV sumber (tertukar antar komoditas dalam 1 permohonan). Buka tab Audit Vol P1-P8 untuk rincian.</p>'
-    : '';
-
   return '<div class="report-sheet">' +
     '<div class="report-main-title">'+esc(m.kegiatan).replace(/\n/g,'<br>')+'</div>' +
     '<table class="meta-table">' +
@@ -967,16 +962,12 @@ function buildReportHTML(type, rows) {
       '<tr><td class="lbl">Tempat Pelaksanaan</td><td class="col">:</td><td class="val">'+esc(m.tempat)+'</td></tr>' +
       '<tr><td class="lbl">Waktu pelaksanaan</td><td class="col">:</td><td class="val">'+esc(m.waktu)+'</td></tr>' +
     '</table>' +
-    '<div class="report-subtitle-row">' +
-      '<div class="report-subtitle">'+subtitle+'</div>' +
-      '<div class="subtitle-note no-print">Sumber volume: <b>'+vLbl+'</b>'+(mmCount>0 && volumeField==='volP8' ? ' · <span style="color:#b45309;">'+mmCount+' item beda dgn Vol P1</span>' : '')+'</div>' +
-    '</div>' +
+    '<div class="report-subtitle" style="margin:10px 0 6px;">'+subtitle+'</div>' +
     '<table class="data-table"><thead><tr>' +
       '<th style="width:36px;">No.</th><th style="width:86px;">Tgl Surtug</th><th style="width:175px;">No Permohonan</th>' +
       '<th style="width:82px;">Satpel</th><th>'+(isE?'Negara Asal':'Daerah Asal')+'</th><th>'+(isE?'Negara Tujuan':'Daerah Tujuan')+'</th>' +
       '<th>Komoditas</th><th style="width:110px;">'+vLbl+'</th><th style="width:84px;">Satuan</th>' +
     '</tr></thead><tbody>'+body+'</tbody></table>' +
-    footnote +
     '<p style="font-size:10pt;margin:10px 0 14px;">Demikian laporan ini dibuat, untuk dapat dipergunakan sebagaimana mestinya.</p>' +
     '<div class="signature-block">' +
       '<div class="sig-col"><div>'+esc(m.sigBossTitle).replace(/\n/g,'<br>')+'</div><div class="sig-space"></div><div class="sig-name">'+esc(m.sigBossName)+'</div><div>'+esc(m.sigBossNIP)+'</div></div>' +
