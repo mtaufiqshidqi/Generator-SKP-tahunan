@@ -3,187 +3,244 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Generator Laporan Penugasan Karantina (Domestik SIP & Ekspor SIP) - Universal</title>
+<title>Laporan Penugasan Karantina (Domestik SIP &amp; Ekspor SIP) - Versi Perbaikan</title>
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <style>
   :root {
     --primary: #14532d;
-    --bg: #f1f5f9;
+    --primary-hover: #0f3f22;
+    --bg: #f4f6f8;
     --card: #ffffff;
-    --border: #cbd5e1;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
     --text: #0f172a;
     --muted: #475569;
+    --amber-bg: #fffbeb;
+    --amber-text: #92400e;
   }
 
-  * {
-    box-sizing: border-box;
-    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
-  }
-
+  * { box-sizing: border-box; }
   body {
     margin: 0;
-    padding: 16px;
     background: var(--bg);
     color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
     font-size: 13px;
+    line-height: 1.45;
   }
 
-  .app-header {
-    background: linear-gradient(135deg, var(--primary), #1e3a8a);
-    color: #fff;
-    padding: 16px 20px;
-    border-radius: 10px;
-    margin-bottom: 14px;
+  .topbar {
+    background: #ffffff;
+    border-bottom: 1px solid var(--border);
+    padding: 0 24px;
+    height: 58px;
     display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
     align-items: center;
-    gap: 12px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    justify-content: space-between;
+    gap: 24px;
+    position: sticky;
+    top: 0;
+    z-index: 40;
   }
-  .app-header h1 { margin: 0; font-size: 18px; }
-  .app-header p { margin: 4px 0 0; font-size: 12px; opacity: 0.9; }
+  .brand {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    white-space: nowrap;
+  }
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+  }
+  .nav-tab {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 17px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active {
+    color: var(--primary);
+    font-weight: 700;
+    border-bottom-color: var(--primary);
+  }
+
+  .container {
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 18px 24px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
 
   .toolbar {
     display: flex;
     flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
     gap: 8px;
     align-items: center;
   }
-
-  button, .file-label {
-    border: 1px solid transparent;
-    border-radius: 6px;
-    padding: 8px 12px;
-    font-size: 12px;
-    font-weight: 600;
-    cursor: pointer;
+  button, .file-btn {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
     gap: 6px;
-    transition: all 0.15s ease;
-  }
-  .btn-primary { background: #10b981; color: #fff; }
-  .btn-primary:hover { background: #059669; }
-  .btn-import { background: #7c3aed; color: #fff; }
-  .btn-import:hover { background: #6d28d9; }
-  .btn-pdf { background: #dc2626; color: #fff; }
-  .btn-pdf:hover { background: #b91c1c; }
-  .btn-excel { background: #0284c7; color: #fff; }
-  .btn-excel:hover { background: #0369a1; }
-  .btn-warn { background: #f59e0b; color: #fff; }
-  .btn-warn:hover { background: #d97706; }
-
-  .panel {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 14px 16px;
-    margin-bottom: 14px;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-  }
-  .panel-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-    cursor: pointer;
-    user-select: none;
-  }
-  .panel-header h2 { margin: 0; font-size: 14px; color: var(--primary); }
-
-  .grid-form {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: 10px 14px;
-  }
-  .form-group { display: flex; flex-direction: column; gap: 4px; }
-  .form-group.full { grid-column: 1 / -1; }
-  .form-group label { font-size: 11px; font-weight: 700; color: var(--muted); }
-  .form-group input, .form-group select, .form-group textarea {
-    padding: 7px 9px;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    font-size: 12px;
-    color: var(--text);
-    background: #fff;
-  }
-  .form-group textarea { resize: vertical; min-height: 58px; line-height: 1.4; }
-
-  .import-status {
-    background: #f0fdf4;
-    border: 1px solid #86efac;
-    color: #166534;
-    padding: 9px 12px;
-    border-radius: 8px;
-    font-size: 12px;
-    margin-bottom: 12px;
-    display: none;
-  }
-  .import-status.error {
-    background: #fef2f2;
-    border-color: #fca5a5;
-    color: #991b1b;
-  }
-
-  .filter-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: end;
-    margin-bottom: 10px;
-  }
-  .filter-bar .form-group { min-width: 170px; }
-  .checkbox-inline {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
+    padding: 8px 14px;
+    font-size: 12.5px;
     font-weight: 600;
-    padding-bottom: 6px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong);
+    background: #fff;
+    color: var(--text);
     cursor: pointer;
+    white-space: nowrap;
   }
-  .kpi-row { display: flex; flex-wrap: wrap; gap: 10px; }
-  .kpi-badge {
-    background: #f8fafc;
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 7px 12px;
-    font-size: 12px;
-  }
-  .kpi-badge strong { font-size: 14px; color: var(--primary); margin-left: 4px; }
-
-  .tabs-bar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 12px;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .tab-group { display: flex; gap: 6px; flex-wrap: wrap; }
-  .tab-btn {
-    background: #e2e8f0;
-    color: #1e293b;
-    border: 1px solid #cbd5e1;
-    padding: 8px 16px;
-    border-radius: 8px;
-    font-weight: 700;
-  }
-  .tab-btn.active {
+  button:hover, .file-btn:hover { background: #f8fafc; }
+  .btn-primary {
     background: var(--primary);
     color: #fff;
     border-color: var(--primary);
   }
+  .btn-primary:hover { background: var(--primary-hover); }
+  .btn-danger { color: #b91c1c; border-color: #fecaca; }
+  .btn-danger:hover { background: #fef2f2; }
 
-  .report-container { display: flex; flex-direction: column; gap: 18px; }
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 18px;
+  }
+  .panel-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .panel-toggle h2 { margin: 0; font-size: 13.5px; font-weight: 600; }
+  .panel-toggle .meta-hint { font-size: 12px; color: var(--muted); }
+
+  .grid-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px 14px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 11.5px; font-weight: 600; color: var(--muted); }
+  .field input, .field select, .field textarea {
+    padding: 7px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: var(--text);
+    background: #fff;
+    font-family: inherit;
+  }
+  .field textarea { resize: vertical; min-height: 54px; }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .kpi-cell {
+    padding: 14px 18px;
+    border-right: 1px solid var(--border);
+  }
+  .kpi-cell:last-child { border-right: none; }
+  .kpi-label { font-size: 11.5px; color: var(--muted); font-weight: 500; }
+  .kpi-value {
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+    font-family: "Consolas", "IBM Plex Mono", monospace;
+  }
+  .kpi-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 2px;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-sub.warn { color: var(--amber-text); font-weight: 600; }
+
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+  }
+  .seg-group {
+    display: inline-flex;
+    background: #f1f5f9;
+    padding: 3px;
+    border-radius: 6px;
+    gap: 2px;
+  }
+  .seg-btn {
+    padding: 5px 11px;
+    font-size: 12px;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .seg-btn.active {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .status-box {
+    padding: 10px 14px;
+    border-radius: 6px;
+    border: 1px solid #bbf7d0;
+    background: #f0fdf4;
+    color: #166534;
+    font-size: 12px;
+    display: none;
+  }
+  .status-box.error {
+    border-color: #fecaca;
+    background: #fef2f2;
+    color: #991b1b;
+  }
+  .status-box.warn {
+    border-color: #fde68a;
+    background: #fffbeb;
+    color: #92400e;
+  }
+
   .report-sheet {
     background: #fff;
-    border: 1px solid #94a3b8;
-    border-radius: 4px;
-    padding: 24px 28px;
-    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 26px 30px;
     color: #000;
+    overflow-x: auto;
   }
   .report-sheet * { font-family: Arial, Helvetica, sans-serif; }
   .report-main-title {
@@ -194,79 +251,121 @@
     margin: 0 0 14px;
     line-height: 1.35;
   }
-  .meta-table {
-    width: 100%;
-    border-collapse: collapse;
-    margin-bottom: 14px;
-    font-size: 10pt;
-  }
-  .meta-table td { padding: 2px 4px; vertical-align: top; border: none; }
+  .meta-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 10pt; }
+  .meta-table td { padding: 2px 4px; vertical-align: top; }
   .meta-table td.lbl { width: 170px; }
-  .meta-table td.col { width: 12px; text-align: center; }
+  .meta-table td.col { width: 14px; text-align: center; }
   .meta-table td.val { white-space: pre-line; }
 
-  .report-subtitle { font-weight: bold; font-size: 10.5pt; margin: 12px 0 6px; }
+  .report-subtitle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin: 10px 0 6px;
+  }
+  .report-subtitle { font-weight: bold; font-size: 10.5pt; }
+  .subtitle-note { font-size: 11px; color: var(--muted); }
 
   table.data-table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 9pt;
-    margin-bottom: 12px;
+    font-size: 8.8pt;
+    margin-bottom: 10px;
   }
   table.data-table th, table.data-table td {
     border: 1px solid #000;
-    padding: 5px 6px;
+    padding: 4px 6px;
     vertical-align: top;
   }
   table.data-table thead th {
     background: #e2e8f0;
     text-align: center;
-    font-weight: bold;
     vertical-align: middle;
+    font-weight: bold;
   }
   table.data-table td.center { text-align: center; }
-  table.data-table td.right { text-align: right; white-space: nowrap; }
-  table.data-table td.nowrap { white-space: nowrap; }
-  table.data-table tr { break-inside: avoid; page-break-inside: avoid; }
+  table.data-table td.right {
+    text-align: right;
+    white-space: nowrap;
+    font-family: "Consolas", "Courier New", monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  table.data-table td.mono {
+    font-family: "Consolas", "Courier New", monospace;
+    font-size: 8.2pt;
+    white-space: nowrap;
+  }
+  table.data-table tr.mismatch { background: #fffbeb; }
+  table.data-table tr.subtotal td { background: #f1f5f9; font-weight: bold; }
 
-  .closing-text { font-size: 10pt; margin: 10px 0 18px; }
   .signature-block {
     display: flex;
     justify-content: space-between;
-    margin-top: 12px;
+    align-items: flex-start;
+    margin-top: 16px;
     font-size: 10pt;
     break-inside: avoid;
     page-break-inside: avoid;
   }
   .sig-col { width: 45%; }
-  .sig-col.right { text-align: left; margin-left: auto; width: 38%; }
-  .sig-space { height: 62px; }
+  .sig-col.right { width: auto; min-width: 220px; }
+  .sig-space { height: 60px; }
   .sig-name { font-weight: bold; text-decoration: underline; }
+
+  .audit-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  .audit-table th, .audit-table td {
+    border: 1px solid var(--border);
+    padding: 6px 9px;
+  }
+  .audit-table th { background: #f8fafc; text-align: left; color: var(--muted); font-weight: 600; }
+  .audit-table td.num {
+    text-align: right;
+    font-family: "Consolas", monospace;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .audit-table tr.diff { background: var(--amber-bg); }
+  .audit-group {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 14px;
+    margin-top: 12px;
+  }
 
   .toast {
     position: fixed;
-    bottom: 18px;
-    right: 18px;
+    bottom: 20px;
+    right: 20px;
     background: #0f172a;
     color: #fff;
     padding: 10px 16px;
-    border-radius: 8px;
-    font-size: 12px;
-    font-weight: 600;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 500;
     display: none;
     z-index: 9999;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  }
+
+  @media (max-width: 900px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi-cell { border-bottom: 1px solid var(--border); }
   }
 
   @page { size: A4 landscape; margin: 12mm; }
   @media print {
-    body { background: #fff; padding: 0; }
+    body { background: #fff !important; }
     .no-print { display: none !important; }
+    .container { padding: 0 !important; max-width: none !important; }
     .report-sheet {
-      border: none;
-      box-shadow: none;
-      padding: 0;
-      margin: 0;
+      border: none !important;
+      border-radius: 0 !important;
+      padding: 0 !important;
       page-break-after: always;
       break-after: page;
     }
@@ -277,313 +376,459 @@
       -webkit-print-color-adjust: exact;
       print-color-adjust: exact;
     }
+    table.data-table tr { break-inside: avoid; page-break-inside: avoid; }
+    .signature-block { break-inside: avoid !important; page-break-inside: avoid !important; }
   }
 </style>
 </head>
 <body>
 
-<div class="app-header no-print">
-  <div>
-    <h1>Generator Laporan Penugasan Karantina (Domestik SIP &amp; Ekspor SIP)</h1>
-    <p>Balai Karantina Hewan, Ikan dan Tumbuhan Jambi • Impor Otomatis File Excel/CSV Apa Saja</p>
-  </div>
-  <div class="toolbar">
-    <input type="file" id="excelInput" accept=".xlsx,.xls,.csv" multiple style="display:none">
-    <label for="excelInput" class="file-label btn-import">📤 Impor File Excel / CSV</label>
-    <button type="button" class="btn-primary" onclick="loadSampleData()">📋 Muat Data Contoh</button>
-    <button type="button" class="btn-excel" onclick="exportToExcel()">📥 Export .XLSX</button>
-    <button type="button" class="btn-pdf" onclick="printPDF()">🖨️ Cetak / Download PDF</button>
-    <button type="button" class="btn-warn" onclick="resetApp()">↩️ Reset</button>
-  </div>
-</div>
+<header class="topbar no-print">
+  <div class="brand">Laporan Karantina Jambi</div>
+  <nav class="nav-tabs">
+    <button type="button" class="nav-tab active" id="tabDomestik" onclick="switchTab('domestik')">Domestik SIP</button>
+    <button type="button" class="nav-tab" id="tabEkspor" onclick="switchTab('ekspor')">Ekspor SIP</button>
+    <button type="button" class="nav-tab" id="tabBoth" onclick="switchTab('both')">Gabungan Cetak</button>
+    <button type="button" class="nav-tab" id="tabAudit" onclick="switchTab('audit')">Audit Vol P1-P8</button>
+  </nav>
+  <button type="button" class="btn-primary" onclick="printPDF()">Cetak / PDF</button>
+</header>
 
-<div id="importStatus" class="import-status no-print"></div>
-
-<!-- PANEL IDENTITAS -->
-<div class="panel no-print">
-  <div class="panel-header" onclick="toggleSection('metaFormBody', this)">
-    <h2>⚙️ Identitas Petugas, Dasar Pelaksanaan &amp; Pengesahan</h2>
-    <span>▼ Sembunyikan</span>
+<main class="container">
+  <div class="toolbar no-print">
+    <div class="btn-group">
+      <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" multiple style="display:none">
+      <label for="fileInput" class="file-btn btn-primary">Impor CSV / XLSX</label>
+      <button type="button" onclick="exportToExcel()">Export .XLSX</button>
+      <button type="button" class="btn-danger" onclick="resetApp()">Reset</button>
+    </div>
+    <div style="font-size:12px; color:var(--muted);">
+      Parser CSV UTF-8 murni (bebas bug desimal SheetJS) · Tersimpan otomatis di localStorage
+    </div>
   </div>
-  <div id="metaFormBody">
-    <div class="grid-form">
-      <div class="form-group full">
-        <label>Kegiatan Utama (Header Laporan)</label>
-        <input type="text" id="metaKegiatan" oninput="saveAndRender()">
+
+  <div id="statusBox" class="status-box no-print"></div>
+
+  <section class="panel no-print">
+    <div class="panel-toggle" onclick="toggleMeta()">
+      <div>
+        <h2>Identitas Petugas, Dasar Pelaksanaan &amp; Pengesahan</h2>
+        <div class="meta-hint" id="metaSummary"></div>
       </div>
-      <div class="form-group"><label>Nama</label><input type="text" id="metaNama" oninput="saveAndRender()"></div>
-      <div class="form-group"><label>NIP</label><input type="text" id="metaNIP" oninput="saveAndRender()"></div>
-      <div class="form-group"><label>Pangkat / Golongan</label><input type="text" id="metaPangkat" oninput="saveAndRender()"></div>
-      <div class="form-group"><label>Jabatan</label><input type="text" id="metaJabatan" oninput="saveAndRender()"></div>
-      <div class="form-group"><label>Unit Kerja</label><input type="text" id="metaUnit" oninput="saveAndRender()"></div>
-      <div class="form-group"><label>Tempat Pelaksanaan</label><input type="text" id="metaTempat" oninput="saveAndRender()"></div>
-      <div class="form-group"><label>Waktu Pelaksanaan</label><input type="text" id="metaWaktu" oninput="saveAndRender()"></div>
-      <div class="form-group full">
+      <span id="metaToggleText" style="font-size:12px; color:var(--muted); font-weight:600;">Edit</span>
+    </div>
+    <div id="metaBody" class="grid-form" style="display:none;">
+      <div class="field full">
+        <label>Kegiatan Utama (Header Laporan, Enter untuk baris baru)</label>
+        <textarea id="metaKegiatan" oninput="saveAndRender()"></textarea>
+      </div>
+      <div class="field"><label>Nama Petugas</label><input type="text" id="metaNama" oninput="saveAndRender()"></div>
+      <div class="field"><label>NIP</label><input type="text" id="metaNIP" oninput="saveAndRender()"></div>
+      <div class="field"><label>Pangkat / Golongan</label><input type="text" id="metaPangkat" oninput="saveAndRender()"></div>
+      <div class="field"><label>Jabatan</label><input type="text" id="metaJabatan" oninput="saveAndRender()"></div>
+      <div class="field"><label>Unit Kerja</label><input type="text" id="metaUnit" oninput="saveAndRender()"></div>
+      <div class="field"><label>Tempat Pelaksanaan</label><input type="text" id="metaTempat" oninput="saveAndRender()"></div>
+      <div class="field"><label>Waktu Pelaksanaan</label><input type="text" id="metaWaktu" oninput="saveAndRender()"></div>
+      <div class="field full">
         <label>Dasar Pelaksanaan (1 baris per poin)</label>
         <textarea id="metaDasar" oninput="saveAndRender()"></textarea>
       </div>
-      <div class="form-group"><label>Kota &amp; Tanggal Tanda Tangan</label><input type="text" id="sigDate" oninput="saveAndRender()"></div>
-      <div class="form-group"><label>Label Penandatangan</label><input type="text" id="sigTitle" oninput="saveAndRender()"></div>
-      <div class="form-group"><label>Mengetahui (Atasan / Pejabat)</label><input type="text" id="sigBossTitle" oninput="saveAndRender()"></div>
-      <div class="form-group"><label>Nama Atasan</label><input type="text" id="sigBossName" oninput="saveAndRender()"></div>
-      <div class="form-group"><label>NIP Atasan</label><input type="text" id="sigBossNIP" oninput="saveAndRender()"></div>
+      <div class="field"><label>Kota &amp; Tanggal Tanda Tangan</label><input type="text" id="sigDate" oninput="saveAndRender()"></div>
+      <div class="field"><label>Label Penandatangan</label><input type="text" id="sigTitle" oninput="saveAndRender()"></div>
+      <div class="field"><label>Mengetahui (Atasan / Pejabat)</label><textarea id="sigBossTitle" oninput="saveAndRender()"></textarea></div>
+      <div class="field"><label>Nama Atasan</label><input type="text" id="sigBossName" oninput="saveAndRender()"></div>
+      <div class="field"><label>NIP Atasan</label><input type="text" id="sigBossNIP" oninput="saveAndRender()"></div>
     </div>
-  </div>
-</div>
+  </section>
 
-<!-- PANEL FILTER & KPI -->
-<div class="panel no-print">
-  <div class="filter-bar">
-    <div class="form-group">
-      <label>Filter Satpel</label>
-      <select id="filterSatpel" onchange="renderReports()"><option value="">-- Semua Satpel --</option></select>
+  <section class="panel no-print">
+    <div class="filter-row">
+      <div class="field" style="min-width:160px;">
+        <label>Filter Satpel</label>
+        <select id="filterSatpel" onchange="render()"><option value="">Semua Satpel</option></select>
+      </div>
+      <div class="field" style="min-width:200px;">
+        <label>Filter Jenis Tugas</label>
+        <select id="filterJenis" onchange="render()"><option value="">Semua Jenis Tugas</option></select>
+      </div>
+      <div class="field" style="flex:1; min-width:200px;">
+        <label>Cari No Permohonan / Komoditas / Tujuan</label>
+        <input type="text" id="filterSearch" placeholder="Ketik kata kunci..." oninput="render()">
+      </div>
+      <div class="field">
+        <label>Sumber Kolom Volume</label>
+        <div class="seg-group">
+          <button type="button" class="seg-btn active" id="volBtnP8" onclick="setVolumeField('volP8')">Vol P8</button>
+          <button type="button" class="seg-btn" id="volBtnP1" onclick="setVolumeField('volP1')">Vol P1</button>
+          <button type="button" class="seg-btn" id="volBtnP4" onclick="setVolumeField('volP4')">Vol P4</button>
+        </div>
+      </div>
+      <label style="display:flex; align-items:center; gap:6px; font-size:12px; font-weight:600; padding-bottom:7px; cursor:pointer;">
+        <input type="checkbox" id="optDedup" checked onchange="saveAndRender()">
+        Gabungkan tahapan tugas per No Permohonan
+      </label>
     </div>
-    <div class="form-group">
-      <label>Filter Jenis Tugas</label>
-      <select id="filterJenis" onchange="renderReports()"><option value="">-- Semua Jenis Tugas --</option></select>
-    </div>
-    <div class="form-group" style="flex:1; min-width:220px;">
-      <label>Cari No Permohonan / Komoditas / Tujuan</label>
-      <input type="text" id="filterSearch" placeholder="Ketik kata kunci..." oninput="renderReports()">
-    </div>
-    <label class="checkbox-inline">
-      <input type="checkbox" id="optDedup" checked onchange="saveAndRender()">
-      Deduplikasi berdasarkan No Permohonan
-    </label>
-  </div>
-  <div class="kpi-row">
-    <div class="kpi-badge">Total Data Terimpor: <strong id="kpiTotal">0</strong></div>
-    <div class="kpi-badge">Ekspor SIP: <strong id="kpiEkspor">0</strong></div>
-    <div class="kpi-badge">Domestik SIP: <strong id="kpiDomestik">0</strong></div>
-    <div class="kpi-badge">Total Vol P8 Ekspor: <strong id="kpiVolEkspor">0,00</strong></div>
-    <div class="kpi-badge">Total Vol P8 Domestik: <strong id="kpiVolDomestik">0,00</strong></div>
-  </div>
-</div>
+  </section>
 
-<!-- TABS -->
-<div class="tabs-bar no-print">
-  <div class="tab-group">
-    <button type="button" class="tab-btn active" id="tabDomestik" onclick="switchTab('domestik')">📄 Domestik SIP</button>
-    <button type="button" class="tab-btn" id="tabEkspor" onclick="switchTab('ekspor')">🌍 Ekspor SIP</button>
-    <button type="button" class="tab-btn" id="tabBoth" onclick="switchTab('both')">📚 Keduanya (Gabungan Cetak)</button>
-  </div>
-  <div style="font-size:11.5px; color:var(--muted);">
-    Draft tersimpan otomatis di <code>localStorage</code> • Mendukung multi-file Excel/CSV
-  </div>
-</div>
+  <section class="kpi-grid no-print">
+    <div class="kpi-cell">
+      <div class="kpi-label">Baris Data</div>
+      <div class="kpi-value" id="kpiTotal">0</div>
+      <div class="kpi-sub" id="kpiUniqueSub">0 item unik</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label">Ekspor SIP</div>
+      <div class="kpi-value" id="kpiEksporCount">0</div>
+      <div class="kpi-sub" id="kpiEksporTotals">0,00</div>
+    </div>
+    <div class="kpi-cell">
+      <div class="kpi-label">Domestik SIP</div>
+      <div class="kpi-value" id="kpiDomestikCount">0</div>
+      <div class="kpi-sub" id="kpiDomestikTotals">0,00</div>
+    </div>
+    <div class="kpi-cell" style="cursor:pointer;" onclick="switchTab('audit')" title="Klik untuk melihat rincian">
+      <div class="kpi-label">Audit Vol P1 vs P8</div>
+      <div class="kpi-value" id="kpiAuditCount">0</div>
+      <div class="kpi-sub" id="kpiAuditSub">Tidak ada selisih</div>
+    </div>
+  </section>
 
-<div class="report-container" id="reportContainer"></div>
+  <div id="contentArea"></div>
+</main>
+
 <div class="toast" id="toast"></div>
 
 <script>
-const STORAGE_KEY = 'bkhit_jambi_laporan_universal_v3';
-
-const DEFAULT_META = {
-  kegiatan: 'KEGIATAN UTAMA\nPEMERIKSA PERKARANTINAAN TUMBUHAN MAHIR',
-  nama: 'M.Taufiq Shidqi',
-  nip: '197706202011011008',
-  pangkat: 'Penata Muda / III.a',
-  jabatan: 'PKT Mahir',
-  unit: 'Balai Karantina Hewan, Ikan dan Tumbuhan Jambi',
-  dasar: 'a. Permenpan No. 15 Tahun 2018\nb. Perka BKN No. 42 tahun 2019\nc. Permentan No. 26 Tahun 2021',
-  tempat: 'Wilker Bandara Sultah Thaha',
-  waktu: '16 Nopember - 15 Desember 2026',
-  sigDate: 'Jambi, 15 Desember 2026',
-  sigTitle: 'Yang membuat laporan,',
-  sigBossTitle: 'Mengetahui,\nKoordinator Karantina Tumbuhan',
-  sigBossName: '................................................',
-  sigBossNIP: 'NIP. ........................................'
-};
-
-const SAMPLE_DATA = [
-  {
-    tglSurtug: '16/11/2026', noPermohonan: '2026.E.00101', satpel: 'Wilker Bandara Sultan Thaha',
-    jenisTugas: 'Pemeriksaan Ekspor', negaraAsal: 'INDONESIA', daerahAsal: 'JAMBI',
-    negaraTujuan: 'MALAYSIA', daerahTujuan: '', komoditas: 'Pinang Biji Kering', volP8: 11000000, satuan: 'Gram'
-  },
-  {
-    tglSurtug: '24/11/2026', noPermohonan: '2026.D.00201', satpel: 'Wilker Bandara Sultan Thaha',
-    jenisTugas: 'Pemeriksaan Antar Area', negaraAsal: 'INDONESIA', daerahAsal: 'JAMBI',
-    negaraTujuan: 'INDONESIA', daerahTujuan: 'JAKARTA', komoditas: 'Bibit Kelapa Sawit', volP8: 250, satuan: 'Batang'
-  }
-];
+const STORAGE_KEY = 'bkhit_jambi_laporan_fixed_v4';
+const DEFAULT_META = {"kegiatan":"KEGIATAN UTAMA\nPEMERIKSA PERKARANTINAAN TUMBUHAN MAHIR","nama":"M. TAUFIQ SHIDQI","nip":"197706202011011008","pangkat":"Penata Muda / III.a","jabatan":"PKT Mahir","unit":"Balai Karantina Hewan, Ikan, dan Tumbuhan Jambi","dasar":"a. Permenpan No. 15 Tahun 2018\nb. Perka BKN No. 42 tahun 2019\nc. Permentan No. 26 Tahun 2021","tempat":"UPT Induk","waktu":"01/01/2026 - 15/01/2026","sigDate":"Jambi, 15 Januari 2026","sigTitle":"Yang membuat laporan,","sigBossTitle":"Mengetahui,\nKoordinator Karantina Tumbuhan","sigBossName":"................................................","sigBossNIP":"NIP. ........................................"};
 
 let rawData = [];
+let parseLogs = [];
 let activeTab = 'domestik';
+let volumeField = 'volP8';
 
-function showToast(msg) {
+function toast(msg) {
   const el = document.getElementById('toast');
   el.textContent = msg;
   el.style.display = 'block';
-  clearTimeout(window._t);
-  window._t = setTimeout(() => { el.style.display = 'none'; }, 3500);
+  clearTimeout(window._tt);
+  window._tt = setTimeout(() => { el.style.display = 'none'; }, 3500);
 }
 
-function setStatus(msg, isError = false) {
-  const el = document.getElementById('importStatus');
-  el.innerHTML = msg;
-  el.className = 'import-status no-print' + (isError ? ' error' : '');
+function setStatus(html, kind) {
+  const el = document.getElementById('statusBox');
+  el.innerHTML = html;
+  el.className = 'status-box no-print' + (kind === 'error' ? ' error' : kind === 'warn' ? ' warn' : '');
   el.style.display = 'block';
 }
 
-function toggleSection(id, headerEl) {
-  const el = document.getElementById(id);
-  const hidden = el.style.display === 'none';
-  el.style.display = hidden ? 'block' : 'none';
-  const span = headerEl.querySelector('span');
-  if (span) span.textContent = hidden ? '▼ Sembunyikan' : '▶ Tampilkan';
+function toggleMeta() {
+  const body = document.getElementById('metaBody');
+  const txt = document.getElementById('metaToggleText');
+  const open = body.style.display === 'none';
+  body.style.display = open ? 'grid' : 'none';
+  txt.textContent = open ? 'Sembunyikan' : 'Edit';
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
 function normKey(s) {
-  return String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  return String(s ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
-function formatNumberID(val) {
-  const num = Number(val);
-  if (isNaN(num)) return '0,00';
-  return num.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+function stripFormula(v) {
+  let s = String(v ?? '').trim();
+  if (s.startsWith('=')) {
+    const m = s.match(/^="?(.*?)"?$/);
+    if (m) s = m[1].replace(/""/g, '"').trim();
+  }
+  return s;
 }
 
-function parseNumber(val) {
-  if (typeof val === 'number') return val;
-  if (!val) return 0;
-  let s = String(val).trim();
-  if (s.includes('.') && s.includes(',')) {
-    s = s.replace(/\./g, '').replace(',', '.');
-  } else if (s.includes(',') && !s.includes('.')) {
-    s = s.replace(',', '.');
+function parseNumberID(val) {
+  if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+  if (val === null || val === undefined) return 0;
+  let s = stripFormula(val).replace(/\s+/g, '');
+  if (!s) return 0;
+  const lc = s.lastIndexOf(',');
+  const ld = s.lastIndexOf('.');
+  if (lc !== -1 && ld !== -1) {
+    if (lc > ld) s = s.replace(/\./g, '').replace(',', '.');
+    else s = s.replace(/,/g, '');
+  } else if (lc !== -1) {
+    const parts = s.split(',');
+    if (parts.length > 2) s = s.replace(/,/g, '');
+    else if (parts[1].length === 3 && parts[0].length <= 3) s = s.replace(/,/g, '');
+    else s = s.replace(',', '.');
+  } else if (ld !== -1) {
+    const parts = s.split('.');
+    if (parts.length > 2) s = s.replace(/\./g, '');
   }
   const n = parseFloat(s);
-  return isNaN(n) ? 0 : n;
+  return Number.isFinite(n) ? n : 0;
 }
 
-function formatExcelDate(val) {
-  if (!val) return '';
-  if (typeof val === 'number' && typeof XLSX !== 'undefined' && XLSX.SSF) {
-    const d = XLSX.SSF.parse_date_code(val);
-    if (d) return `${String(d.d).padStart(2, '0')}/${String(d.m).padStart(2, '0')}/${d.y}`;
+function fmtNum(val) {
+  const n = Number(val);
+  if (!Number.isFinite(n)) return '0,00';
+  return n.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+
+function fmtDate(raw) {
+  if (!raw) return '';
+  const m = String(raw).match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return m[3] + '/' + m[2] + '/' + m[1];
+  return String(raw);
+}
+
+// Pure RFC-4180 UTF-8 CSV parser (strips BOM, auto-detects , or ;)
+function parseCSVRaw(text) {
+  const cleaned = text.replace(/^\uFEFF/, '');
+  const sample = cleaned.split(/\r?\n/).filter(l => l.trim()).slice(0, 15);
+  let comma = 0, semi = 0;
+  for (const line of sample) {
+    let q = false;
+    for (let i = 0; i < line.length; i++) {
+      if (line[i] === '"') q = !q;
+      else if (!q) { if (line[i] === ',') comma++; else if (line[i] === ';') semi++; }
+    }
   }
-  return String(val).trim();
+  const delim = semi > comma ? ';' : ',';
+  const rows = [];
+  let row = [], field = '', inQ = false;
+  for (let i = 0; i < cleaned.length; i++) {
+    const ch = cleaned[i];
+    if (inQ) {
+      if (ch === '"') {
+        if (cleaned[i + 1] === '"') { field += '"'; i++; }
+        else inQ = false;
+      } else field += ch;
+    } else {
+      if (ch === '"') inQ = true;
+      else if (ch === delim) { row.push(field); field = ''; }
+      else if (ch === '\r') { if (cleaned[i + 1] === '\n') i++; row.push(field); rows.push(row); row = []; field = ''; }
+      else if (ch === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+      else field += ch;
+    }
+  }
+  if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
+  return rows;
 }
 
-function escapeHtml(str) {
-  return String(str ?? '')
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-// SMART HEADER DETECTOR: memindai seluruh sheet & baris 1-30 untuk menemukan header yang cocok
-const ALIAS_MAP = {
-  tglSurtug: ['tglsurtug', 'tanggalsurtug', 'tglst', 'tanggalst', 'tgltugas'],
-  noPermohonan: ['nopermohonan', 'nomorpermohonan', 'permohonan', 'noaju', 'nomoraju'],
-  satpel: ['satpel', 'satuanpelayanan', 'wilker', 'wilayahkerja'],
-  jenisTugas: ['jenistugas', 'kegiatan', 'jeniskegiatan'],
-  negaraAsal: ['negaraasal', 'asalnegara'],
-  daerahAsal: ['daerahasal', 'asaldaerah', 'kotaasal', 'provinsiasal'],
-  negaraTujuan: ['negaratujuan', 'tujuannegara'],
-  daerahTujuan: ['daerahtujuan', 'tujuandaerah', 'kotatujuan', 'provinsitujuan'],
-  komoditas: ['komoditas', 'namatercetak', 'namakomoditas', 'mediapembawa'],
-  volP8: ['volp8', 'volumep8', 'volume', 'vol', 'jumlah'],
-  satuan: ['satuan', 'unit']
+const ALIAS = {
+  tglSurtug: ['tglsurtug','tanggalsurtug','tglst','tanggalst','tgltugas'],
+  noPermohonan: ['nopermohonan','nomorpermohonan','permohonan','noaju','nomoraju'],
+  satpel: ['satpel','satuanpelayanan','wilker','wilayahkerja'],
+  namaPetugas: ['namapetugas','petugas'],
+  nipPetugas: ['nippetugas','nip'],
+  jenisTugas: ['jenistugas','kegiatan','jeniskegiatan'],
+  negaraAsal: ['negaraasal','asalnegara'],
+  daerahAsal: ['daerahasal','asaldaerah','kotaasal','provinsiasal'],
+  negaraTujuan: ['negaratujuan','tujuannegara'],
+  daerahTujuan: ['daerahtujuan','tujuandaerah','kotatujuan','provinsitujuan'],
+  komoditas: ['komoditas','namakomoditas','mediapembawa'],
+  namaTercetak: ['namatercetak'],
+  hsCode: ['hscode','kodehs'],
+  volP1: ['volp1','volumep1'],
+  volP4: ['volp4','volumep4'],
+  volP8: ['volp8','volumep8'],
+  satuan: ['satuan','unit']
 };
 
-function findColIndex(headerRow, aliasList) {
-  const normHeaders = headerRow.map(h => normKey(h));
-  for (const alias of aliasList) {
-    const idx = normHeaders.findIndex(h => h === alias);
+function findCol(headerRow, list, loose) {
+  const norm = headerRow.map(h => normKey(h));
+  for (const a of list) {
+    const idx = norm.findIndex(h => h === a);
     if (idx !== -1) return idx;
   }
-  for (const alias of aliasList) {
-    const idx = normHeaders.findIndex(h => h && h.includes(alias));
+  if (!loose) return -1;
+  for (const a of list) {
+    const idx = norm.findIndex(h => h && h.includes(a));
     if (idx !== -1) return idx;
   }
   return -1;
 }
 
-function parseWorkbookSmart(wb, fileName) {
-  const extracted = [];
-  const usedSheets = [];
+function isRepeatedHeader(noP, satpel, kom) {
+  const nP = normKey(noP), nS = normKey(satpel), nK = normKey(kom);
+  return nP === 'nopermohonan' || nP === 'nomorpermohonan' || (nP.includes('permohonan') && (nS === 'satpel' || nK === 'komoditas'));
+}
 
-  for (const sheetName of wb.SheetNames) {
-    const ws = wb.Sheets[sheetName];
-    const aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-    if (!aoa || aoa.length < 2) continue;
-
-    let bestRowIdx = -1;
-    let bestScore = 0;
-    let bestColMap = {};
-
-    const scanLimit = Math.min(aoa.length, 30);
-    for (let r = 0; r < scanLimit; r++) {
-      const row = aoa[r];
-      if (!Array.isArray(row)) continue;
-      const colMap = {};
-      let score = 0;
-      for (const [field, aliases] of Object.entries(ALIAS_MAP)) {
-        const idx = findColIndex(row, aliases);
-        if (idx !== -1) {
-          colMap[field] = idx;
-          score += (field === 'noPermohonan' || field === 'komoditas' || field === 'tglSurtug') ? 2 : 1;
-        }
-      }
-      if (score > bestScore && score >= 4) {
-        bestScore = score;
-        bestRowIdx = r;
-        bestColMap = colMap;
-      }
+function extractAOA(aoa, sheetName, fileName) {
+  if (!aoa || aoa.length < 2) return { rows: [], warning: '' };
+  let bestR = -1, bestScore = 0, bestMap = {};
+  const limit = Math.min(aoa.length, 30);
+  for (let r = 0; r < limit; r++) {
+    const row = aoa[r];
+    if (!Array.isArray(row)) continue;
+    const map = {};
+    let score = 0;
+    for (const [f, aliases] of Object.entries(ALIAS)) {
+      const strict = (f === 'volP1' || f === 'volP4' || f === 'volP8');
+      const idx = findCol(row, aliases, !strict);
+      if (idx !== -1) { map[f] = idx; score += (f === 'noPermohonan' || f === 'komoditas' || f === 'volP8') ? 2 : 1; }
     }
+    if (score > bestScore && score >= 5) { bestScore = score; bestR = r; bestMap = map; }
+  }
+  if (bestR === -1) return { rows: [], warning: '' };
 
-    if (bestRowIdx === -1) continue;
-
-    let countSheet = 0;
-    const isSheetEksporHint = sheetName.toLowerCase().includes('ekspor');
-    const isSheetDomestikHint = sheetName.toLowerCase().includes('domestik');
-
-    for (let r = bestRowIdx + 1; r < aoa.length; r++) {
-      const row = aoa[r];
-      if (!Array.isArray(row) || row.every(c => String(c).trim() === '')) continue;
-
-      const noP = bestColMap.noPermohonan !== undefined ? String(row[bestColMap.noPermohonan] || '').trim() : '';
-      const kom = bestColMap.komoditas !== undefined ? String(row[bestColMap.komoditas] || '').trim() : '';
-      const tgl = bestColMap.tglSurtug !== undefined ? formatExcelDate(row[bestColMap.tglSurtug]) : '';
-
-      // Abaikan baris penutup / tanda tangan / total
-      const joined = `${noP} ${kom} ${tgl}`.toLowerCase();
-      if (joined.includes('demikian laporan') || joined.includes('mengetahui') || (!noP && !kom)) continue;
-
-      let nAsal = bestColMap.negaraAsal !== undefined ? String(row[bestColMap.negaraAsal] || '').trim() : '';
-      let nTujuan = bestColMap.negaraTujuan !== undefined ? String(row[bestColMap.negaraTujuan] || '').trim() : '';
-      let dAsal = bestColMap.daerahAsal !== undefined ? String(row[bestColMap.daerahAsal] || '').trim() : '';
-      let dTujuan = bestColMap.daerahTujuan !== undefined ? String(row[bestColMap.daerahTujuan] || '').trim() : '';
-
-      // Fallback bila sheet sudah dipisah domestik/ekspor
-      if (!nAsal && !nTujuan) {
-        if (isSheetEksporHint) { nAsal = 'INDONESIA'; nTujuan = dTujuan || 'LUAR NEGERI'; }
-        else if (isSheetDomestikHint) { nAsal = 'INDONESIA'; nTujuan = 'INDONESIA'; }
-      }
-
-      extracted.push({
-        tglSurtug: tgl,
-        noPermohonan: noP,
-        satpel: bestColMap.satpel !== undefined ? String(row[bestColMap.satpel] || '').trim() : '',
-        jenisTugas: bestColMap.jenisTugas !== undefined ? String(row[bestColMap.jenisTugas] || '').trim() : '',
-        negaraAsal: nAsal,
-        daerahAsal: dAsal,
-        negaraTujuan: nTujuan,
-        daerahTujuan: dTujuan,
-        komoditas: kom,
-        volP8: bestColMap.volP8 !== undefined ? parseNumber(row[bestColMap.volP8]) : 0,
-        satuan: bestColMap.satuan !== undefined ? String(row[bestColMap.satuan] || '').trim() : ''
-      });
-      countSheet++;
-    }
-
-    if (countSheet > 0) {
-      usedSheets.push(`${sheetName} (${countSheet} baris)`);
+  let warning = '';
+  if (bestMap.volP8 === undefined) {
+    const fb = findCol(aoa[bestR], ['volume','vol','jumlah'], true);
+    if (fb !== -1) {
+      bestMap.volP8 = fb;
+      warning = 'Kolom "Vol P8" tidak ditemukan, memakai "' + String(aoa[bestR][fb]) + '" sebagai pengganti.';
     }
   }
 
-  return { fileName, extracted, usedSheets };
+  let periodHint = '', officerName = '', officerNip = '';
+  for (let r = 0; r < bestR; r++) {
+    const txt = (aoa[r] || []).map(c => stripFormula(c)).join(' ');
+    const mp = txt.match(/(\d{4}-\d{2}-\d{2})\s*S\/D\s*(\d{4}-\d{2}-\d{2})/i);
+    if (mp) periodHint = fmtDate(mp[1]) + ' - ' + fmtDate(mp[2]);
+  }
+
+  const rows = [];
+  const isEksporHint = sheetName.toLowerCase().includes('ekspor');
+  const isDomHint = sheetName.toLowerCase().includes('domestik');
+
+  for (let r = bestR + 1; r < aoa.length; r++) {
+    const row = aoa[r];
+    if (!Array.isArray(row) || row.every(c => String(c ?? '').trim() === '')) continue;
+    const g = f => bestMap[f] !== undefined ? stripFormula(row[bestMap[f]]) : '';
+    const raw = f => bestMap[f] !== undefined ? row[bestMap[f]] : '';
+
+    const noP = g('noPermohonan');
+    const satpel = g('satpel');
+    const kom = g('komoditas') || g('namaTercetak');
+    let tgl = raw('tglSurtug');
+    if (typeof tgl === 'number' && typeof XLSX !== 'undefined' && XLSX.SSF) {
+      const d = XLSX.SSF.parse_date_code(tgl);
+      tgl = d ? d.y + '-' + String(d.m).padStart(2,'0') + '-' + String(d.d).padStart(2,'0') : '';
+    } else tgl = stripFormula(tgl);
+
+    const check = (noP + ' ' + kom + ' ' + tgl).toLowerCase();
+    if (isRepeatedHeader(noP, satpel, kom) || check.includes('demikian laporan') || check.includes('mengetahui') || (!noP && !kom)) continue;
+
+    let nAsal = g('negaraAsal'), nTujuan = g('negaraTujuan');
+    if (!nAsal && !nTujuan) {
+      if (isEksporHint) { nAsal = 'INDONESIA'; nTujuan = g('daerahTujuan') || 'LUAR NEGERI'; }
+      else if (isDomHint) { nAsal = 'INDONESIA'; nTujuan = 'INDONESIA'; }
+    }
+
+    if (!officerName && g('namaPetugas')) officerName = g('namaPetugas');
+    if (!officerNip && g('nipPetugas')) officerNip = g('nipPetugas');
+
+    const v1 = bestMap.volP1 !== undefined ? parseNumberID(raw('volP1')) : parseNumberID(raw('volP8'));
+    const v4 = bestMap.volP4 !== undefined ? parseNumberID(raw('volP4')) : 0;
+    const v8 = bestMap.volP8 !== undefined ? parseNumberID(raw('volP8')) : 0;
+
+    rows.push({
+      tglSurtug: tgl, noPermohonan: noP, satpel, jenisTugas: g('jenisTugas'),
+      negaraAsal: nAsal, daerahAsal: g('daerahAsal'),
+      negaraTujuan: nTujuan, daerahTujuan: g('daerahTujuan'),
+      komoditas: kom, hsCode: g('hsCode'),
+      volP1: v1, volP4: v4, volP8: v8,
+      satuan: g('satuan'), sourceFile: fileName
+    });
+  }
+
+  return { rows, warning, periodHint, officerName, officerNip };
+}
+
+function isEkspor(r) {
+  const a = r.negaraAsal.trim().toUpperCase();
+  const t = r.negaraTujuan.trim().toUpperCase();
+  if (a === 'INDONESIA' && t && t !== 'INDONESIA') return true;
+  if (a === 'INDONESIA' && t === 'INDONESIA') return false;
+  if (t && t !== 'INDONESIA') return true;
+  return false;
+}
+
+function prepareRows(rows, doDedup) {
+  let working = [];
+  if (doDedup) {
+    const map = new Map();
+    const order = [];
+    rows.forEach((r, idx) => {
+      const noP = r.noPermohonan.trim().toUpperCase();
+      const k = noP ? (noP + '|' + r.komoditas.trim().toUpperCase() + '|' + r.hsCode + '|' + r.volP1 + '|' + r.volP8 + '|' + r.satuan.trim().toUpperCase()) : ('U_' + idx);
+      if (!map.has(k)) { map.set(k, r); order.push(k); }
+    });
+    working = order.map(k => map.get(k));
+  } else {
+    working = rows.slice();
+  }
+
+  const groups = [], gMap = new Map();
+  working.forEach(r => {
+    const k = r.noPermohonan.trim().toUpperCase();
+    if (!k) groups.push([r]);
+    else if (!gMap.has(k)) { const g = [r]; gMap.set(k, g); groups.push(g); }
+    else gMap.get(k).push(r);
+  });
+
+  const out = [];
+  let seq = 1;
+  groups.forEach(grp => {
+    grp.forEach((r, i) => {
+      out.push(Object.assign({}, r, {
+        _no: i === 0 ? seq : '',
+        _cont: i > 0,
+        _vol: r[volumeField],
+        _mismatch: Math.abs(r.volP1 - r.volP8) > 0.001
+      }));
+    });
+    seq++;
+  });
+  return out;
+}
+
+function calcUnitTotals(rows) {
+  const m = new Map();
+  rows.forEach(r => {
+    const sat = r.satuan.trim() || 'tanpa satuan';
+    const k = sat.toLowerCase();
+    if (!m.has(k)) m.set(k, { satuan: sat, total: 0, count: 0 });
+    const e = m.get(k);
+    e.total += Number(r._vol) || 0;
+    e.count++;
+  });
+  return Array.from(m.values()).sort((a,b) => b.total - a.total);
+}
+
+function buildAuditGroups(allRows) {
+  const uniq = new Map();
+  allRows.forEach(r => {
+    const k = r.noPermohonan.trim().toUpperCase() + '|' + r.komoditas.trim().toUpperCase() + '|' + r.hsCode + '|' + r.volP1 + '|' + r.volP8 + '|' + r.satuan.trim().toUpperCase();
+    if (!uniq.has(k)) uniq.set(k, r);
+  });
+  const byNoP = new Map();
+  uniq.forEach(r => {
+    const k = r.noPermohonan.trim();
+    if (!k) return;
+    if (!byNoP.has(k)) byNoP.set(k, []);
+    byNoP.get(k).push(r);
+  });
+  const out = [];
+  byNoP.forEach((items, noP) => {
+    if (!items.some(x => Math.abs(x.volP1 - x.volP8) > 0.001)) return;
+    const s1 = items.map(x => x.volP1).sort((a,b) => a-b);
+    const s8 = items.map(x => x.volP8).sort((a,b) => a-b);
+    const exact = s1.length === s8.length && s1.every((v,i) => Math.abs(v - s8[i]) < 0.001);
+    const f = items[0];
+    out.push({
+      noPermohonan: noP, tglSurtug: fmtDate(f.tglSurtug),
+      tujuan: isEkspor(f) ? f.negaraTujuan : f.daerahTujuan,
+      satuan: f.satuan,
+      sumP1: items.reduce((a,b) => a + b.volP1, 0),
+      sumP8: items.reduce((a,b) => a + b.volP8, 0),
+      exact, items
+    });
+  });
+  return out;
 }
 
 function getMeta() {
@@ -606,327 +851,356 @@ function getMeta() {
 }
 
 function setMeta(m) {
-  const merged = Object.assign({}, DEFAULT_META, m || {});
-  document.getElementById('metaKegiatan').value = merged.kegiatan;
-  document.getElementById('metaNama').value = merged.nama;
-  document.getElementById('metaNIP').value = merged.nip;
-  document.getElementById('metaPangkat').value = merged.pangkat;
-  document.getElementById('metaJabatan').value = merged.jabatan;
-  document.getElementById('metaUnit').value = merged.unit;
-  document.getElementById('metaDasar').value = merged.dasar;
-  document.getElementById('metaTempat').value = merged.tempat;
-  document.getElementById('metaWaktu').value = merged.waktu;
-  document.getElementById('sigDate').value = merged.sigDate;
-  document.getElementById('sigTitle').value = merged.sigTitle;
-  document.getElementById('sigBossTitle').value = merged.sigBossTitle;
-  document.getElementById('sigBossName').value = merged.sigBossName;
-  document.getElementById('sigBossNIP').value = merged.sigBossNIP;
+  const x = Object.assign({}, DEFAULT_META, m || {});
+  document.getElementById('metaKegiatan').value = x.kegiatan;
+  document.getElementById('metaNama').value = x.nama;
+  document.getElementById('metaNIP').value = x.nip;
+  document.getElementById('metaPangkat').value = x.pangkat;
+  document.getElementById('metaJabatan').value = x.jabatan;
+  document.getElementById('metaUnit').value = x.unit;
+  document.getElementById('metaDasar').value = x.dasar;
+  document.getElementById('metaTempat').value = x.tempat;
+  document.getElementById('metaWaktu').value = x.waktu;
+  document.getElementById('sigDate').value = x.sigDate;
+  document.getElementById('sigTitle').value = x.sigTitle;
+  document.getElementById('sigBossTitle').value = x.sigBossTitle;
+  document.getElementById('sigBossName').value = x.sigBossName;
+  document.getElementById('sigBossNIP').value = x.sigBossNIP;
+  document.getElementById('metaSummary').textContent = (x.nama || '-') + ' · ' + (x.nip || '-') + ' · ' + (x.waktu || '-');
 }
 
-function saveToLocal() {
+function saveLocal() {
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      meta: getMeta(), rawData, dedup: document.getElementById('optDedup').checked
+      meta: getMeta(), rawData, volumeField, dedup: document.getElementById('optDedup').checked
     }));
   } catch (e) {}
 }
 
-function loadFromLocal() {
+function loadLocal() {
   try {
-    const str = localStorage.getItem(STORAGE_KEY);
-    if (!str) return false;
-    const parsed = JSON.parse(str);
-    setMeta(parsed.meta);
-    rawData = Array.isArray(parsed.rawData) ? parsed.rawData : [];
-    if (typeof parsed.dedup === 'boolean') document.getElementById('optDedup').checked = parsed.dedup;
+    const s = localStorage.getItem(STORAGE_KEY);
+    if (!s) return false;
+    const p = JSON.parse(s);
+    setMeta(p.meta);
+    rawData = Array.isArray(p.rawData) ? p.rawData : [];
+    if (p.volumeField) volumeField = p.volumeField;
+    if (typeof p.dedup === 'boolean') document.getElementById('optDedup').checked = p.dedup;
     return true;
   } catch (e) { return false; }
 }
 
-function saveAndRender() {
-  saveToLocal();
-  renderReports();
-}
-
 function populateFilters() {
-  const satpelSet = new Set();
-  const jenisSet = new Set();
-  rawData.forEach(r => {
-    if (r.satpel) satpelSet.add(r.satpel);
-    if (r.jenisTugas) jenisSet.add(r.jenisTugas);
-  });
-
-  const selSatpel = document.getElementById('filterSatpel');
-  const prevS = selSatpel.value;
-  selSatpel.innerHTML = '<option value="">-- Semua Satpel --</option>' +
-    Array.from(satpelSet).sort().map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
-  selSatpel.value = prevS;
-
-  const selJenis = document.getElementById('filterJenis');
-  const prevJ = selJenis.value;
-  selJenis.innerHTML = '<option value="">-- Semua Jenis Tugas --</option>' +
-    Array.from(jenisSet).sort().map(j => `<option value="${escapeHtml(j)}">${escapeHtml(j)}</option>`).join('');
-  selJenis.value = prevJ;
+  const sSet = new Set(), jSet = new Set();
+  rawData.forEach(r => { if (r.satpel) sSet.add(r.satpel); if (r.jenisTugas) jSet.add(r.jenisTugas); });
+  const fs = document.getElementById('filterSatpel'), ps = fs.value;
+  fs.innerHTML = '<option value="">Semua Satpel</option>' + Array.from(sSet).sort().map(v => '<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
+  fs.value = ps;
+  const fj = document.getElementById('filterJenis'), pj = fj.value;
+  fj.innerHTML = '<option value="">Semua Jenis Tugas</option>' + Array.from(jSet).sort().map(v => '<option value="'+esc(v)+'">'+esc(v)+'</option>').join('');
+  fj.value = pj;
 }
 
-function classifyData() {
-  const satpelFilter = document.getElementById('filterSatpel').value;
-  const jenisFilter = document.getElementById('filterJenis').value;
+function classify() {
+  const sf = document.getElementById('filterSatpel').value;
+  const jf = document.getElementById('filterJenis').value;
   const q = document.getElementById('filterSearch').value.trim().toLowerCase();
-  const doDedup = document.getElementById('optDedup').checked;
+  const dedup = document.getElementById('optDedup').checked;
 
-  let filtered = rawData.filter(r => {
-    if (satpelFilter && r.satpel !== satpelFilter) return false;
-    if (jenisFilter && r.jenisTugas !== jenisFilter) return false;
+  const filtered = rawData.filter(r => {
+    if (sf && r.satpel !== sf) return false;
+    if (jf && r.jenisTugas !== jf) return false;
     if (q) {
-      const hay = `${r.noPermohonan} ${r.komoditas} ${r.negaraTujuan} ${r.daerahTujuan} ${r.daerahAsal} ${r.satpel}`.toLowerCase();
+      const hay = (r.noPermohonan + ' ' + r.komoditas + ' ' + r.negaraTujuan + ' ' + r.daerahTujuan + ' ' + r.daerahAsal + ' ' + r.satpel).toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
   });
 
-  if (doDedup) {
-    const seen = new Set();
-    filtered = filtered.filter(r => {
-      const key = (r.noPermohonan || '').trim().toUpperCase();
-      if (!key) return true;
-      if (seen.has(key)) return false;
-      seen.add(key);
-      return true;
-    });
-  }
+  const eRaw = [], dRaw = [];
+  filtered.forEach(r => { if (isEkspor(r)) eRaw.push(r); else dRaw.push(r); });
+  return { domestik: prepareRows(dRaw, dedup), ekspor: prepareRows(eRaw, dedup), audit: buildAuditGroups(filtered) };
+}
 
-  const ekspor = [];
-  const domestik = [];
-
-  filtered.forEach(r => {
-    const nAsal = (r.negaraAsal || '').trim().toUpperCase();
-    const nTujuan = (r.negaraTujuan || '').trim().toUpperCase();
-    if (nAsal === 'INDONESIA' && nTujuan && nTujuan !== 'INDONESIA') ekspor.push(r);
-    else if (nAsal === 'INDONESIA' && nTujuan === 'INDONESIA') domestik.push(r);
-    else if (nTujuan && nTujuan !== 'INDONESIA') ekspor.push(r);
-    else domestik.push(r);
-  });
-
-  return { ekspor, domestik };
+function volLabel() {
+  return volumeField === 'volP1' ? 'Vol P1' : volumeField === 'volP4' ? 'Vol P4' : 'Vol P8';
 }
 
 function buildReportHTML(type, rows) {
   const m = getMeta();
-  const isEkspor = type === 'ekspor';
-  const subtitle = isEkspor
+  const isE = type === 'ekspor';
+  const subtitle = isE
     ? 'Laporan rekapitulasi kegiatan sertifikasi kesehatan karantina tumbuhan ekspor'
     : 'Laporan rekapitulasi kegiatan sertifikasi kesehatan karantina tumbuhan Antar area dan Import';
+  const vLbl = volLabel();
+  const mmCount = rows.filter(r => r._mismatch).length;
 
-  const colAsal = isEkspor ? 'Negara Asal' : 'Daerah Asal';
-  const colTujuan = isEkspor ? 'Negara Tujuan' : 'Daerah Tujuan';
+  const body = rows.length ? rows.map(r => {
+    const cls = (volumeField === 'volP8' && r._mismatch) ? ' class="mismatch"' : '';
+    const star = (volumeField === 'volP8' && r._mismatch) ? ' <span title="Vol P1: '+fmtNum(r.volP1)+' | Vol P8: '+fmtNum(r.volP8)+'" style="color:#b45309;font-weight:bold;">*</span>' : '';
+    return '<tr'+cls+'>' +
+      '<td class="center">'+(r._cont ? '' : r._no)+'</td>' +
+      '<td class="center" style="white-space:nowrap;">'+(r._cont ? '' : esc(fmtDate(r.tglSurtug)))+'</td>' +
+      '<td class="mono">'+(r._cont ? '' : esc(r.noPermohonan))+'</td>' +
+      '<td>'+(r._cont ? '' : esc(r.satpel))+'</td>' +
+      '<td>'+(r._cont ? '' : esc(isE ? r.negaraAsal : r.daerahAsal))+'</td>' +
+      '<td>'+(r._cont ? '' : esc(isE ? r.negaraTujuan : r.daerahTujuan))+'</td>' +
+      '<td>'+esc(r.komoditas)+star+'</td>' +
+      '<td class="right">'+fmtNum(r._vol)+'</td>' +
+      '<td class="center" style="white-space:nowrap;">'+esc(r.satuan)+'</td>' +
+    '</tr>';
+  }).join('') : '<tr><td colspan="9" class="center" style="padding:18px;color:#64748b;">Tidak ada data '+(isE?'Ekspor SIP':'Domestik SIP')+'. Silakan impor file CSV / XLSX terlebih dahulu.</td></tr>';
 
-  const bodyRows = rows.length
-    ? rows.map((r, idx) => `
-      <tr>
-        <td class="center">${idx + 1}</td>
-        <td class="center nowrap">${escapeHtml(r.tglSurtug)}</td>
-        <td class="nowrap">${escapeHtml(r.noPermohonan)}</td>
-        <td>${escapeHtml(r.satpel)}</td>
-        <td>${escapeHtml(isEkspor ? r.negaraAsal : r.daerahAsal)}</td>
-        <td>${escapeHtml(isEkspor ? r.negaraTujuan : r.daerahTujuan)}</td>
-        <td>${escapeHtml(r.komoditas)}</td>
-        <td class="right">${formatNumberID(r.volP8)}</td>
-        <td class="center nowrap">${escapeHtml(r.satuan)}</td>
-      </tr>
-    `).join('')
-    : `<tr><td colspan="9" class="center" style="padding:14px; color:#64748b;">Tidak ada data ${isEkspor ? 'Ekspor SIP' : 'Domestik SIP'}. Silakan impor file Excel/CSV yang memuat kolom karantina.</td></tr>`;
+  const footnote = (volumeField === 'volP8' && mmCount > 0)
+    ? '<p style="font-size:8.2pt;color:#92400e;margin:4px 0 8px;">* Tanda bintang menandakan nilai Vol P1 dan Vol P8 berbeda pada CSV sumber (tertukar antar komoditas dalam 1 permohonan). Buka tab Audit Vol P1-P8 untuk rincian.</p>'
+    : '';
 
-  return `
-    <div class="report-sheet">
-      <div class="report-main-title">${escapeHtml(m.kegiatan).replace(/\n/g, '<br>')}</div>
-      <table class="meta-table">
-        <tr><td class="lbl">Nama</td><td class="col">:</td><td class="val">${escapeHtml(m.nama)}</td></tr>
-        <tr><td class="lbl">NIP</td><td class="col">:</td><td class="val">${escapeHtml(m.nip)}</td></tr>
-        <tr><td class="lbl">Pangkat / Golongan</td><td class="col">:</td><td class="val">${escapeHtml(m.pangkat)}</td></tr>
-        <tr><td class="lbl">Jabatan</td><td class="col">:</td><td class="val">${escapeHtml(m.jabatan)}</td></tr>
-        <tr><td class="lbl">Unit Kerja</td><td class="col">:</td><td class="val">${escapeHtml(m.unit)}</td></tr>
-        <tr><td class="lbl">Dasar Pelaksanaan</td><td class="col">:</td><td class="val">${escapeHtml(m.dasar)}</td></tr>
-        <tr><td class="lbl">Tempat Pelaksanaan</td><td class="col">:</td><td class="val">${escapeHtml(m.tempat)}</td></tr>
-        <tr><td class="lbl">Waktu pelaksanaan</td><td class="col">:</td><td class="val">${escapeHtml(m.waktu)}</td></tr>
-      </table>
-
-      <div class="report-subtitle">${subtitle}</div>
-
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th style="width:36px;">No.</th>
-            <th style="width:86px;">Tgl Surtug</th>
-            <th style="width:140px;">No Permohonan</th>
-            <th>Satpel</th>
-            <th>${colAsal}</th>
-            <th>${colTujuan}</th>
-            <th>Komoditas</th>
-            <th style="width:105px;">Vol P8</th>
-            <th style="width:72px;">Satuan</th>
-          </tr>
-        </thead>
-        <tbody>${bodyRows}</tbody>
-      </table>
-
-      <div class="closing-text">Demikian laporan ini dibuat, untuk dapat dipergunakan sebagaimana mestinya.</div>
-
-      <div class="signature-block">
-        <div class="sig-col">
-          <div>${escapeHtml(m.sigBossTitle).replace(/\n/g, '<br>')}</div>
-          <div class="sig-space"></div>
-          <div class="sig-name">${escapeHtml(m.sigBossName)}</div>
-          <div>${escapeHtml(m.sigBossNIP)}</div>
-        </div>
-        <div class="sig-col right">
-          <div>${escapeHtml(m.sigDate)}</div>
-          <div>${escapeHtml(m.sigTitle)}</div>
-          <div class="sig-space"></div>
-          <div class="sig-name">${escapeHtml(m.nama)}</div>
-          <div>NIP. ${escapeHtml(m.nip)}</div>
-        </div>
-      </div>
-    </div>
-  `;
+  return '<div class="report-sheet">' +
+    '<div class="report-main-title">'+esc(m.kegiatan).replace(/\n/g,'<br>')+'</div>' +
+    '<table class="meta-table">' +
+      '<tr><td class="lbl">Nama</td><td class="col">:</td><td class="val">'+esc(m.nama)+'</td></tr>' +
+      '<tr><td class="lbl">NIP</td><td class="col">:</td><td class="val">'+esc(m.nip)+'</td></tr>' +
+      '<tr><td class="lbl">Pangkat / Golongan</td><td class="col">:</td><td class="val">'+esc(m.pangkat)+'</td></tr>' +
+      '<tr><td class="lbl">Jabatan</td><td class="col">:</td><td class="val">'+esc(m.jabatan)+'</td></tr>' +
+      '<tr><td class="lbl">Unit Kerja</td><td class="col">:</td><td class="val">'+esc(m.unit)+'</td></tr>' +
+      '<tr><td class="lbl">Dasar Pelaksanaan</td><td class="col">:</td><td class="val">'+esc(m.dasar)+'</td></tr>' +
+      '<tr><td class="lbl">Tempat Pelaksanaan</td><td class="col">:</td><td class="val">'+esc(m.tempat)+'</td></tr>' +
+      '<tr><td class="lbl">Waktu pelaksanaan</td><td class="col">:</td><td class="val">'+esc(m.waktu)+'</td></tr>' +
+    '</table>' +
+    '<div class="report-subtitle-row">' +
+      '<div class="report-subtitle">'+subtitle+'</div>' +
+      '<div class="subtitle-note no-print">Sumber volume: <b>'+vLbl+'</b>'+(mmCount>0 && volumeField==='volP8' ? ' · <span style="color:#b45309;">'+mmCount+' item beda dgn Vol P1</span>' : '')+'</div>' +
+    '</div>' +
+    '<table class="data-table"><thead><tr>' +
+      '<th style="width:36px;">No.</th><th style="width:86px;">Tgl Surtug</th><th style="width:175px;">No Permohonan</th>' +
+      '<th style="width:82px;">Satpel</th><th>'+(isE?'Negara Asal':'Daerah Asal')+'</th><th>'+(isE?'Negara Tujuan':'Daerah Tujuan')+'</th>' +
+      '<th>Komoditas</th><th style="width:110px;">'+vLbl+'</th><th style="width:84px;">Satuan</th>' +
+    '</tr></thead><tbody>'+body+'</tbody></table>' +
+    footnote +
+    '<p style="font-size:10pt;margin:10px 0 14px;">Demikian laporan ini dibuat, untuk dapat dipergunakan sebagaimana mestinya.</p>' +
+    '<div class="signature-block">' +
+      '<div class="sig-col"><div>'+esc(m.sigBossTitle).replace(/\n/g,'<br>')+'</div><div class="sig-space"></div><div class="sig-name">'+esc(m.sigBossName)+'</div><div>'+esc(m.sigBossNIP)+'</div></div>' +
+      '<div class="sig-col right"><div>'+esc(m.sigDate)+'</div><div>'+esc(m.sigTitle)+'</div><div class="sig-space"></div><div class="sig-name">'+esc(m.nama)+'</div><div>NIP. '+esc(m.nip)+'</div></div>' +
+    '</div></div>';
 }
 
-function renderReports() {
-  const { ekspor, domestik } = classifyData();
-  const volE = ekspor.reduce((a, b) => a + (Number(b.volP8) || 0), 0);
-  const volD = domestik.reduce((a, b) => a + (Number(b.volP8) || 0), 0);
+function buildAuditHTML(groups) {
+  const swappedCount = groups.reduce((a,g) => a + g.items.filter(i => Math.abs(i.volP1 - i.volP8) > 0.001).length, 0);
+  const intro = '<div class="panel"><h2 style="margin:0 0 6px;font-size:16px;">Audit Perbandingan Vol P1 vs Vol P8</h2>' +
+    '<p style="margin:0;color:#475569;font-size:12.5px;">Versi ini menggunakan <b>parser CSV UTF-8 murni</b> (tanpa konversi otomatis US SheetJS yang sebelumnya mengubah 180.000,00 menjadi 180 dan 700,00 menjadi 70.000). ' +
+    'Tabel di bawah mendeteksi jika file CSV sumber sendiri memiliki nilai Vol P8 yang tertukar antar baris komoditas terhadap Vol P1.</p>' +
+    (groups.length ? groups.map(g =>
+      '<div class="audit-group">' +
+        '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:6px;">' +
+          '<div><b style="font-family:Consolas,monospace;">'+esc(g.noPermohonan)+'</b> <span style="color:#64748b;font-size:12px;">· '+esc(g.tglSurtug)+' · '+esc(g.tujuan)+'</span></div>' +
+          '<div style="font-size:12px;">Total P1: <b>'+fmtNum(g.sumP1)+'</b> | Total P8: <b>'+fmtNum(g.sumP8)+'</b> '+esc(g.satuan)+' · ' +
+            '<span style="color:'+(g.exact?'#92400e':'#b91c1c')+';font-weight:700;">'+(g.exact?'Total sama (tertukar urutan)':'Total berbeda')+'</span>' +
+          '</div>' +
+        '</div>' +
+        '<table class="audit-table"><thead><tr><th>Komoditas</th><th>HS Code</th><th style="text-align:right;">Vol P1</th><th style="text-align:right;">Vol P8</th><th style="text-align:right;">Selisih (P8-P1)</th><th>Satuan</th></tr></thead><tbody>' +
+        g.items.map(it => {
+          const diff = it.volP8 - it.volP1;
+          const ch = Math.abs(diff) > 0.001;
+          return '<tr class="'+(ch?'diff':'')+'"><td>'+esc(it.komoditas)+'</td><td style="font-family:Consolas,monospace;">'+esc(it.hsCode)+'</td>' +
+            '<td class="num">'+fmtNum(it.volP1)+'</td><td class="num">'+fmtNum(it.volP8)+'</td>' +
+            '<td class="num" style="'+(ch?'color:#92400e;font-weight:700;':'color:#94a3b8;')+'">'+(ch?(diff>0?'+':'')+fmtNum(diff):'0,00')+'</td>' +
+            '<td>'+esc(it.satuan)+'</td></tr>';
+        }).join('') +
+        '</tbody></table></div>'
+    ).join('') : '<p style="margin:14px 0 0;color:#64748b;">Tidak ditemukan selisih antara Vol P1 dan Vol P8 pada data saat ini.</p>') +
+    (swappedCount > 0 ? '<p style="margin:12px 0 0;font-size:12px;color:#92400e;">Total '+swappedCount+' item tertukar di '+groups.length+' No Permohonan. Anda dapat mengganti Sumber Kolom Volume ke <b>Vol P1</b> bila diperlukan.</p>' : '') +
+    '</div>';
+  return intro;
+}
+
+function render() {
+  const m = getMeta();
+  document.getElementById('metaSummary').textContent = (m.nama || '-') + ' · ' + (m.nip || '-') + ' · ' + (m.waktu || '-');
+
+  document.getElementById('volBtnP8').classList.toggle('active', volumeField === 'volP8');
+  document.getElementById('volBtnP1').classList.toggle('active', volumeField === 'volP1');
+  document.getElementById('volBtnP4').classList.toggle('active', volumeField === 'volP4');
+
+  const { domestik, ekspor, audit } = classify();
+  const dTot = calcUnitTotals(domestik);
+  const eTot = calcUnitTotals(ekspor);
+  const swappedItems = audit.reduce((a,g) => a + g.items.filter(i => Math.abs(i.volP1 - i.volP8) > 0.001).length, 0);
 
   document.getElementById('kpiTotal').textContent = rawData.length;
-  document.getElementById('kpiEkspor').textContent = ekspor.length;
-  document.getElementById('kpiDomestik').textContent = domestik.length;
-  document.getElementById('kpiVolEkspor').textContent = formatNumberID(volE);
-  document.getElementById('kpiVolDomestik').textContent = formatNumberID(volD);
+  document.getElementById('kpiUniqueSub').textContent = (domestik.length + ekspor.length) + ' item ditampilkan';
+  document.getElementById('kpiEksporCount').textContent = ekspor.length;
+  document.getElementById('kpiEksporTotals').textContent = eTot.length ? eTot.map(t => fmtNum(t.total) + ' ' + t.satuan).join(' · ') : '0,00';
+  document.getElementById('kpiDomestikCount').textContent = domestik.length;
+  document.getElementById('kpiDomestikTotals').textContent = dTot.length ? dTot.map(t => fmtNum(t.total) + ' ' + t.satuan).join(' · ') : '0,00';
+  document.getElementById('kpiAuditCount').textContent = swappedItems;
+  const aSub = document.getElementById('kpiAuditSub');
+  aSub.textContent = swappedItems > 0 ? audit.length + ' permohonan beda P1/P8' : 'Semua Vol P1 = Vol P8';
+  aSub.className = 'kpi-sub' + (swappedItems > 0 ? ' warn' : '');
 
-  const container = document.getElementById('reportContainer');
-  if (activeTab === 'domestik') container.innerHTML = buildReportHTML('domestik', domestik);
-  else if (activeTab === 'ekspor') container.innerHTML = buildReportHTML('ekspor', ekspor);
-  else container.innerHTML = buildReportHTML('domestik', domestik) + buildReportHTML('ekspor', ekspor);
+  const area = document.getElementById('contentArea');
+  if (activeTab === 'domestik') area.innerHTML = buildReportHTML('domestik', domestik);
+  else if (activeTab === 'ekspor') area.innerHTML = buildReportHTML('ekspor', ekspor);
+  else if (activeTab === 'both') area.innerHTML = buildReportHTML('domestik', domestik) + '<div style="height:18px;" class="no-print"></div>' + buildReportHTML('ekspor', ekspor);
+  else area.innerHTML = buildAuditHTML(audit);
 }
 
-function switchTab(tab) {
-  activeTab = tab;
-  document.getElementById('tabDomestik').classList.toggle('active', tab === 'domestik');
-  document.getElementById('tabEkspor').classList.toggle('active', tab === 'ekspor');
-  document.getElementById('tabBoth').classList.toggle('active', tab === 'both');
-  renderReports();
+function saveAndRender() { saveLocal(); render(); }
+
+function setVolumeField(f) { volumeField = f; saveAndRender(); }
+
+function switchTab(t) {
+  activeTab = t;
+  ['domestik','ekspor','both','audit'].forEach(k => {
+    const id = 'tab' + k.charAt(0).toUpperCase() + k.slice(1);
+    document.getElementById(id).classList.toggle('active', k === t);
+  });
+  render();
 }
 
-function loadSampleData() {
-  rawData = JSON.parse(JSON.stringify(SAMPLE_DATA));
-  populateFilters();
-  saveAndRender();
-  setStatus('📋 Data contoh berhasil dimuat.');
-  showToast('📋 Data contoh dimuat.');
+function printPDF() {
+  if (activeTab === 'audit') {
+    switchTab('both');
+    setTimeout(() => window.print(), 80);
+  } else {
+    window.print();
+  }
 }
 
 function resetApp() {
   if (!confirm('Hapus semua data dan kembalikan identitas ke default?')) return;
   localStorage.removeItem(STORAGE_KEY);
   rawData = [];
+  parseLogs = [];
+  volumeField = 'volP8';
   setMeta(DEFAULT_META);
   document.getElementById('filterSatpel').value = '';
   document.getElementById('filterJenis').value = '';
   document.getElementById('filterSearch').value = '';
-  document.getElementById('importStatus').style.display = 'none';
+  document.getElementById('statusBox').style.display = 'none';
   populateFilters();
-  renderReports();
-  showToast('↩️ Aplikasi di-reset.');
+  render();
+  toast('Aplikasi telah di-reset.');
 }
 
-function printPDF() { window.print(); }
-
 function exportToExcel() {
-  if (typeof XLSX === 'undefined') {
-    showToast('❌ Library SheetJS gagal dimuat.');
-    return;
-  }
-  const { ekspor, domestik } = classifyData();
+  if (typeof XLSX === 'undefined') { toast('Library Excel tidak tersedia (butuh internet).'); return; }
+  const { domestik, ekspor, audit } = classify();
   const m = getMeta();
+  const vLbl = volLabel();
   const wb = XLSX.utils.book_new();
 
   const makeSheet = (type, rows) => {
-    const isEkspor = type === 'ekspor';
+    const isE = type === 'ekspor';
     const aoa = [
       [m.kegiatan.replace(/\n/g, ' / ')], [],
       ['Nama', ':', m.nama], ['NIP', ':', m.nip],
       ['Pangkat / Golongan', ':', m.pangkat], ['Jabatan', ':', m.jabatan],
       ['Unit Kerja', ':', m.unit], ['Dasar Pelaksanaan', ':', m.dasar],
       ['Tempat Pelaksanaan', ':', m.tempat], ['Waktu pelaksanaan', ':', m.waktu], [],
-      [isEkspor
-        ? 'Laporan rekapitulasi kegiatan sertifikasi kesehatan karantina tumbuhan ekspor'
-        : 'Laporan rekapitulasi kegiatan sertifikasi kesehatan karantina tumbuhan Antar area dan Import'],
-      ['No.', 'Tgl Surtug', 'No Permohonan', 'Satpel',
-        isEkspor ? 'Negara Asal' : 'Daerah Asal',
-        isEkspor ? 'Negara Tujuan' : 'Daerah Tujuan',
-        'Komoditas', 'Vol P8', 'Satuan']
+      [isE ? 'Laporan rekapitulasi kegiatan sertifikasi kesehatan karantina tumbuhan ekspor' : 'Laporan rekapitulasi kegiatan sertifikasi kesehatan karantina tumbuhan Antar area dan Import'],
+      ['No.', 'Tgl Surtug', 'No Permohonan', 'Satpel', isE ? 'Negara Asal' : 'Daerah Asal', isE ? 'Negara Tujuan' : 'Daerah Tujuan', 'Komoditas', vLbl, 'Vol P1 (Pembanding)', 'Satuan', 'Catatan']
     ];
-    rows.forEach((r, idx) => {
-      aoa.push([
-        idx + 1, r.tglSurtug, r.noPermohonan, r.satpel,
-        isEkspor ? r.negaraAsal : r.daerahAsal,
-        isEkspor ? r.negaraTujuan : r.daerahTujuan,
-        r.komoditas, Number(r.volP8) || 0, r.satuan
-      ]);
-    });
+    rows.forEach(r => aoa.push([
+      r._cont ? '' : r._no, r._cont ? '' : fmtDate(r.tglSurtug), r._cont ? '' : r.noPermohonan, r._cont ? '' : r.satpel,
+      r._cont ? '' : (isE ? r.negaraAsal : r.daerahAsal), r._cont ? '' : (isE ? r.negaraTujuan : r.daerahTujuan),
+      r.komoditas, Number(r._vol) || 0, Number(r.volP1) || 0, r.satuan, r._mismatch ? 'Vol P1 != Vol P8 di CSV sumber' : ''
+    ]));
     aoa.push([], ['Demikian laporan ini dibuat, untuk dapat dipergunakan sebagaimana mestinya.']);
     const ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws['!cols'] = [{ wch: 5 }, { wch: 13 }, { wch: 22 }, { wch: 26 }, { wch: 16 }, { wch: 16 }, { wch: 28 }, { wch: 16 }, { wch: 10 }];
+    ws['!cols'] = [{wch:5},{wch:13},{wch:28},{wch:14},{wch:24},{wch:24},{wch:22},{wch:16},{wch:18},{wch:13},{wch:28}];
+    for (let r = 13; r < aoa.length; r++) {
+      [7,8].forEach(c => {
+        const ref = XLSX.utils.encode_cell({ r, c });
+        if (ws[ref] && typeof ws[ref].v === 'number') ws[ref].z = '#,##0.00';
+      });
+    }
     return ws;
   };
 
   XLSX.utils.book_append_sheet(wb, makeSheet('domestik', domestik), 'domestik sip');
   XLSX.utils.book_append_sheet(wb, makeSheet('ekspor', ekspor), 'ekspor sip');
-  XLSX.writeFile(wb, 'Laporan_Penugasan_Domestik_Ekspor_SIP.xlsx');
-  showToast('📥 File Excel berhasil diunduh.');
-}
 
-document.getElementById('excelInput').addEventListener('change', async function (e) {
-  const files = Array.from(e.target.files || []);
-  if (!files.length) return;
-  if (typeof XLSX === 'undefined') {
-    setStatus('❌ Library SheetJS tidak tersedia. Pastikan internet aktif.', true);
-    return;
+  if (audit.length) {
+    const aAoa = [['No Permohonan','Tgl Surtug','Tujuan','Komoditas','HS Code','Vol P1','Vol P8','Selisih','Satuan','Status']];
+    audit.forEach(g => {
+      g.items.forEach((it, i) => aAoa.push([
+        i===0?g.noPermohonan:'', i===0?g.tglSurtug:'', i===0?g.tujuan:'',
+        it.komoditas, it.hsCode, it.volP1, it.volP8, it.volP8 - it.volP1, it.satuan,
+        i===0 ? (g.exact ? 'Total sama (tertukar)' : 'Total beda') : ''
+      ]));
+      aAoa.push(['','','','Subtotal','',g.sumP1,g.sumP8,g.sumP8-g.sumP1,g.satuan,g.exact?'SAMA':'BEDA']);
+      aAoa.push([]);
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(aAoa), 'audit p1 vs p8');
   }
 
+  XLSX.writeFile(wb, 'Laporan_Penugasan_Karantina_' + vLbl.replace(/\s+/g,'') + '_Fixed.xlsx');
+  toast('File Excel berhasil diunduh.');
+}
+
+document.getElementById('fileInput').addEventListener('change', async function (e) {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
   let combined = [];
-  const reportLog = [];
+  const logs = [];
+  let warnings = [];
+  let lastMeta = getMeta();
 
   for (const file of files) {
+    const lower = file.name.toLowerCase();
     try {
-      const buf = await file.arrayBuffer();
-      const wb = XLSX.read(new Uint8Array(buf), { type: 'array' });
-      const res = parseWorkbookSmart(wb, file.name);
-      if (res.extracted.length > 0) {
-        combined = combined.concat(res.extracted);
-        reportLog.push(`<b>${escapeHtml(file.name)}</b> → ${res.usedSheets.join(', ')}`);
+      if (lower.endsWith('.csv')) {
+        const text = await file.text();
+        const aoa = parseCSVRaw(text);
+        const res = extractAOA(aoa, 'CSV', file.name);
+        if (res.rows.length) {
+          combined = combined.concat(res.rows);
+          logs.push('<b>' + esc(file.name) + '</b>: ' + res.rows.length + ' baris (parser CSV UTF-8 murni)');
+          if (res.periodHint) lastMeta.waktu = res.periodHint;
+          if (res.warning) warnings.push(res.warning);
+        } else logs.push('<b>' + esc(file.name) + '</b>: kolom karantina tidak ditemukan');
       } else {
-        reportLog.push(`<b>${escapeHtml(file.name)}</b> → tidak ditemukan kolom yang cocok`);
+        if (typeof XLSX === 'undefined') { logs.push('<b>' + esc(file.name) + '</b>: butuh internet untuk membaca .xlsx'); continue; }
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(new Uint8Array(buf), { type: 'array', raw: true });
+        let fCount = 0;
+        for (const sn of wb.SheetNames) {
+          const aoa = XLSX.utils.sheet_to_json(wb.Sheets[sn], { header: 1, defval: '', raw: true });
+          const res = extractAOA(aoa, sn, file.name);
+          if (res.rows.length) {
+            combined = combined.concat(res.rows);
+            fCount += res.rows.length;
+            if (res.periodHint) lastMeta.waktu = res.periodHint;
+            if (res.warning) warnings.push(res.warning);
+          }
+        }
+        logs.push('<b>' + esc(file.name) + '</b>: ' + (fCount ? fCount + ' baris' : 'kolom tidak ditemukan'));
       }
     } catch (err) {
-      reportLog.push(`<b>${escapeHtml(file.name)}</b> → gagal dibaca (${escapeHtml(err.message)})`);
+      logs.push('<b>' + esc(file.name) + '</b>: gagal dibaca (' + esc(err.message) + ')');
     }
   }
 
-  if (combined.length > 0) {
+  if (combined.length) {
     rawData = combined;
+    parseLogs = logs;
+    setMeta(lastMeta);
     populateFilters();
     saveAndRender();
-    setStatus(`✅ Berhasil memproses <b>${combined.length}</b> baris data yang sesuai:<br>• ${reportLog.join('<br>• ')}`);
-    showToast(`📤 ${combined.length} baris berhasil digenerate.`);
+    const auditCnt = buildAuditGroups(rawData).reduce((a,g) => a + g.items.filter(i => Math.abs(i.volP1 - i.volP8) > 0.001).length, 0);
+    const extraWarn = (warnings.length ? '<br>• ' + warnings.map(esc).join('<br>• ') : '') +
+      (auditCnt > 0 ? '<br>• Terdeteksi <b>' + auditCnt + ' item</b> dengan Vol P1 ≠ Vol P8 di CSV sumber. Klik tab <b>Audit Vol P1-P8</b>.' : '');
+    setStatus('Berhasil memuat <b>' + combined.length + ' baris</b>:<br>• ' + logs.join('<br>• ') + extraWarn, auditCnt > 0 || warnings.length ? 'warn' : 'ok');
+    toast(combined.length + ' baris berhasil dimuat.');
   } else {
-    setStatus(`⚠️ Tidak ada data karantina yang sesuai pada file yang dipilih:<br>• ${reportLog.join('<br>• ')}`, true);
+    setStatus('Tidak ada data karantina valid:<br>• ' + logs.join('<br>• '), 'error');
   }
   e.target.value = '';
 });
 
-if (!loadFromLocal()) setMeta(DEFAULT_META);
+if (!loadLocal()) setMeta(DEFAULT_META);
 populateFilters();
-renderReports();
+render();
 </script>
 </body>
 </html>
