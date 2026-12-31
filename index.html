@@ -19,12 +19,12 @@
     --amber-text: #92400e;
   }
 
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
   body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    font-family: Arial, Helvetica, sans-serif;
     font-size: 13px;
     line-height: 1.45;
   }
@@ -177,7 +177,6 @@
     color: var(--text);
     margin-top: 3px;
     font-variant-numeric: tabular-nums;
-    font-family: "Consolas", "IBM Plex Mono", monospace;
   }
   .kpi-sub {
     font-size: 11.5px;
@@ -288,13 +287,11 @@
   table.data-table td.right {
     text-align: right;
     white-space: nowrap;
-    font-family: "Consolas", "Courier New", monospace;
     font-variant-numeric: tabular-nums;
   }
   table.data-table td.mono {
-    font-family: "Consolas", "Courier New", monospace;
-    font-size: 8.2pt;
     white-space: nowrap;
+    font-variant-numeric: tabular-nums;
   }
   table.data-table tr.mismatch { background: #fffbeb; }
   table.data-table tr.subtotal td { background: #f1f5f9; font-weight: bold; }
@@ -326,7 +323,6 @@
   .audit-table th { background: #f8fafc; text-align: left; color: var(--muted); font-weight: 600; }
   .audit-table td.num {
     text-align: right;
-    font-family: "Consolas", monospace;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
@@ -983,7 +979,7 @@ function buildAuditHTML(groups) {
     (groups.length ? groups.map(g =>
       '<div class="audit-group">' +
         '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-bottom:6px;">' +
-          '<div><b style="font-family:Consolas,monospace;">'+esc(g.noPermohonan)+'</b> <span style="color:#64748b;font-size:12px;">· '+esc(g.tglSurtug)+' · '+esc(g.tujuan)+'</span></div>' +
+          '<div><b>'+esc(g.noPermohonan)+'</b> <span style="color:#64748b;font-size:12px;">· '+esc(g.tglSurtug)+' · '+esc(g.tujuan)+'</span></div>' +
           '<div style="font-size:12px;">Total P1: <b>'+fmtNum(g.sumP1)+'</b> | Total P8: <b>'+fmtNum(g.sumP8)+'</b> '+esc(g.satuan)+' · ' +
             '<span style="color:'+(g.exact?'#92400e':'#b91c1c')+';font-weight:700;">'+(g.exact?'Total sama (tertukar urutan)':'Total berbeda')+'</span>' +
           '</div>' +
@@ -992,7 +988,7 @@ function buildAuditHTML(groups) {
         g.items.map(it => {
           const diff = it.volP8 - it.volP1;
           const ch = Math.abs(diff) > 0.001;
-          return '<tr class="'+(ch?'diff':'')+'"><td>'+esc(it.komoditas)+'</td><td style="font-family:Consolas,monospace;">'+esc(it.hsCode)+'</td>' +
+          return '<tr class="'+(ch?'diff':'')+'"><td>'+esc(it.komoditas)+'</td><td style="font-variant-numeric:tabular-nums;">'+esc(it.hsCode)+'</td>' +
             '<td class="num">'+fmtNum(it.volP1)+'</td><td class="num">'+fmtNum(it.volP8)+'</td>' +
             '<td class="num" style="'+(ch?'color:#92400e;font-weight:700;':'color:#94a3b8;')+'">'+(ch?(diff>0?'+':'')+fmtNum(diff):'0,00')+'</td>' +
             '<td>'+esc(it.satuan)+'</td></tr>';
